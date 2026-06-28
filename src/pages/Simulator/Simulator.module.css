@@ -1,0 +1,330 @@
+.page { padding: 64px 0 88px; }
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 36px; flex-wrap: wrap; }
+.headerActions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+/* ── Difficulty panel ────────────────────────────────────────────────────── */
+.diffPanel {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.diffLeft { display: flex; flex-direction: column; gap: 4px; }
+.diffTitle { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.diffDesc  { font-size: 12px; color: var(--text-muted); }
+.diffBtns  { display: flex; gap: 8px; }
+.diffBtn {
+  padding: 8px 18px; border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.diffBtn:hover { border-color: var(--border-bright); background: rgba(255,255,255,0.05); }
+.diffBtnActive { border-color: rgba(34,211,238,0.4) !important; background: rgba(34,211,238,0.08) !important; }
+.diffBtnLabel { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.diffBtnDesc  { font-size: 10px; color: var(--text-muted); }
+
+/* ── Action log ──────────────────────────────────────────────────────────── */
+.actionLog {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 18px;
+  background: rgba(34,211,238,0.05);
+  border: 1px solid rgba(34,211,238,0.15);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px; color: var(--text-secondary);
+  margin-bottom: 32px;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+.actionDot { width:8px;height:8px;border-radius:50%;background:var(--cyan);flex-shrink:0;box-shadow:0 0 8px var(--cyan); animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* ── 2×2 Matrix Grid ─────────────────────────────────────────────────────── */
+/*
+  Grid template (3 cols × 3 rows):
+  [block]  [h-arrow]  [block]
+  [empty]  [empty]    [v-arrow]
+  [block]  [h-arrow]  [block]
+*/
+.matrix {
+  display: grid;
+  grid-template-columns: 1fr 56px 1fr;
+  grid-template-rows: auto 56px auto;
+  gap: 0;
+  margin-bottom: 40px;
+  align-items: stretch;
+}
+
+/* Block cells — fill their grid cell */
+.mBlock {
+  min-width: 0;
+}
+
+/* Empty spacer cells */
+.mEmpty {
+  /* intentionally empty */
+}
+
+/* Horizontal arrow — sits between two blocks in the same row */
+.mArrowH {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 4px;
+  /* vertically centre on the block header (~40px from top) */
+  padding-top: 40px;
+}
+
+/* Vertical arrow — sits below Block[1] pointing to Block[2] */
+.mArrowV {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  /* align horizontally to the right column's block */
+}
+
+/* Shared arrow parts */
+.aLine {
+  width: 1px;
+  flex: 1;
+  min-height: 10px;
+  background: var(--border);
+  transition: background 0.35s;
+}
+
+.aLineV {
+  height: 1px;
+  width: 1px;
+  flex: 1;
+  min-height: 8px;
+  background: var(--border);
+  transition: background 0.35s;
+}
+
+.aHead {
+  font-size: 18px;
+  color: var(--text-muted);
+  line-height: 1;
+  transition: color 0.35s;
+  flex-shrink: 0;
+}
+
+/* Arrow states */
+.arrowValid .aLine,
+.arrowValid .aLineV   { background: rgba(16, 185, 129, 0.65); }
+.arrowValid .aHead    { color: var(--emerald); }
+
+.arrowBroken .aLine,
+.arrowBroken .aLineV  { background: rgba(239, 68, 68, 0.65); }
+.arrowBroken .aHead   { color: var(--red); }
+
+
+/* ── Block Card ──────────────────────────────────────────────────────────── */
+.blockCard {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 14px;
+  transition: border-color 0.35s, box-shadow 0.35s;
+  position: relative;
+  overflow: hidden;
+}
+.blockCard::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--border); transition: background 0.35s;
+}
+
+.block_valid   { border-color: rgba(16,185,129,0.3);  box-shadow: 0 0 24px rgba(16,185,129,0.08); }
+.block_invalid { border-color: rgba(239,68,68,0.35);  box-shadow: 0 0 24px rgba(239,68,68,0.08); }
+.block_mining  { border-color: rgba(59,130,246,0.35); box-shadow: 0 0 24px rgba(59,130,246,0.1); }
+.block_pending { }
+
+.block_valid::before   { background: linear-gradient(90deg,var(--emerald),var(--cyan)); }
+.block_invalid::before { background: var(--red); }
+.block_mining::before  { background: var(--grad-primary); animation: sweep 1s linear infinite; }
+@keyframes sweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+/* Block header */
+.bHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bHeaderLeft { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bIndex { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+.genesisBadge { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 100px; background: rgba(168,85,247,0.12); color: var(--violet); border: 1px solid rgba(168,85,247,0.25); letter-spacing: 0.5px; text-transform: uppercase; }
+.bStatus { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 100px; border: 1px solid; }
+.bStatus_valid   { background: rgba(16,185,129,0.1);  color: var(--emerald); border-color: rgba(16,185,129,0.25); }
+.bStatus_invalid { background: rgba(239,68,68,0.1);   color: var(--red);     border-color: rgba(239,68,68,0.25); }
+.bStatus_mining  { background: rgba(59,130,246,0.1);  color: #60a5fa;        border-color: rgba(59,130,246,0.25); }
+.bStatus_pending { background: rgba(255,255,255,0.04);color: var(--text-muted);border-color: var(--border); }
+
+.miningDots { display: flex; gap: 3px; align-items: center; }
+.miningDots span { width:5px;height:5px;border-radius:50%;background:var(--blue); animation: mDot 1.2s ease-in-out infinite; }
+.miningDots span:nth-child(2){animation-delay:.2s}
+.miningDots span:nth-child(3){animation-delay:.4s}
+@keyframes mDot { 0%,80%,100%{opacity:.3;transform:scale(.8)} 40%{opacity:1;transform:scale(1)} }
+
+/* Fields */
+.bTimestamp { display: flex; flex-direction: column; gap: 3px; }
+.bTimestampVal { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+.bFieldLabel { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; display: block; }
+.bField { display: flex; flex-direction: column; gap: 4px; }
+.bFieldRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bValue {
+  background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius-xs); padding: 8px 10px;
+  font-size: 14px; font-weight: 600; color: var(--text-primary);
+}
+.bValueAnimating { color: var(--blue); font-family: var(--font-display); font-size: 16px; animation: countFlash 0.15s ease infinite; }
+@keyframes countFlash { 0%{opacity:.7} 100%{opacity:1} }
+
+.bHash {
+  background: rgba(0,0,0,0.35);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-xs);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  word-break: break-all;
+  line-height: 1.8;
+  letter-spacing: 0.5px;
+}
+.bHashLg {
+  font-size: 11px;
+  line-height: 1.8;
+}
+.genesisHash { color: var(--text-faint); }
+.hashValid   { color: var(--emerald); border-color: rgba(16,185,129,0.2); }
+.hashInvalid { color: var(--red); border-color: rgba(239,68,68,0.2); }
+.hashPrefix  { color: var(--emerald); font-weight: 700; }
+.hashComputing { color: var(--blue); font-size: 12px; }
+
+/* Transactions */
+.txList { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.txItem { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: rgba(255,255,255,0.03); border-radius: 4px; font-size: 11.5px; color: var(--text-secondary); }
+.txIcon { color: var(--cyan); font-size: 12px; flex-shrink: 0; }
+
+.bInput {
+  background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+  border-radius: var(--radius-xs); padding: 8px 10px;
+  color: var(--text-primary); font-family: var(--font-body); font-size: 12px;
+  resize: vertical; transition: border-color 0.2s;
+}
+.bInput:focus { outline: none; border-color: var(--blue); }
+.bInput:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Mining stats */
+.miningStats { display: flex; gap: 0; border: 1px solid var(--border); border-radius: var(--radius-xs); overflow: hidden; }
+.mstat { flex: 1; padding: 8px; text-align: center; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+.mstat:last-child { border-right: none; }
+.mstat span { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 600; }
+.mstat strong { font-size: 13px; font-weight: 700; color: var(--cyan); font-family: var(--font-display); }
+
+/* Mine button */
+.mineBtn {
+  width: 100%; padding: 11px;
+  background: var(--grad-primary);
+  color: #fff; border: none; border-radius: var(--radius-xs);
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 14px rgba(59,130,246,0.3);
+}
+.mineBtn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59,130,246,0.4); }
+.mineBtnActive { background: linear-gradient(135deg,#1e3a8a,#4c1d95); }
+.mineBtnDisabled { opacity: 0.35 !important; cursor: not-allowed !important; transform: none !important; }
+.mineSpinner { width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block; }
+@keyframes spin{to{transform:rotate(360deg)}}
+.disabledHint { font-size: 11px; color: var(--text-muted); text-align: center; }
+
+/* ── Transaction Pool ────────────────────────────────────────────────────── */
+.txPool {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 40px;
+}
+.txPoolHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.txPoolTitle { font-size: 16px; font-weight: 700; }
+.txPoolCount { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 100px; background: rgba(34,211,238,0.1); color: var(--cyan); border: 1px solid rgba(34,211,238,0.2); }
+.txPoolDesc { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
+.txPoolList { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.txPoolItem {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.txPoolItem:hover { background: rgba(255,255,255,0.04); }
+.txPoolItemSel { background: rgba(34,211,238,0.06) !important; border-color: rgba(34,211,238,0.25) !important; }
+.txPoolChk { width:18px;height:18px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;transition:background 0.15s,border-color 0.15s; }
+.txPoolItemSel .txPoolChk { background: rgba(34,211,238,0.2); border-color: var(--cyan); color: var(--cyan); }
+.txPoolIcon { color: var(--cyan); font-size: 14px; flex-shrink: 0; }
+.txPoolTx { font-size: 13px; color: var(--text-secondary); flex: 1; }
+.txPoolFee { font-size: 11px; color: var(--text-muted); }
+.addToBlockBtn {
+  width: 100%; padding: 11px;
+  background: rgba(34,211,238,0.08);
+  border: 1px solid rgba(34,211,238,0.3);
+  border-radius: var(--radius-sm);
+  color: var(--cyan); font-size: 13px; font-weight: 600;
+  transition: background 0.2s;
+}
+.addToBlockBtn:hover { background: rgba(34,211,238,0.14); }
+
+/* ── Explainer ───────────────────────────────────────────────────────────── */
+.explainer { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 36px; }
+.explainerTitle { font-size: 18px; font-weight: 700; margin-bottom: 28px; }
+.explainerGrid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+.expCard { display: flex; gap: 16px; }
+.expNum { width:30px;height:30px;border-radius:50%;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--indigo);flex-shrink:0; }
+.expTitle { font-size:14px;font-weight:700;margin-bottom:6px; }
+.expBody { font-size:13px;color:var(--text-secondary);line-height:1.65;margin-bottom:10px; }
+.expCode { display:block;font-family:var(--font-mono);font-size:11px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:4px;padding:8px 10px;color:var(--cyan);word-break:break-all;line-height:1.5; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  /* Stack to single column on mobile */
+  .matrix {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  /* Horizontal arrows become small horizontal dividers */
+  .mArrowH {
+    flex-direction: row;
+    padding-top: 0;
+    height: 40px;
+    width: 100%;
+    justify-content: center;
+  }
+  .aLine { width: 32px; height: 1px; flex: none; }
+
+  /* Vertical arrow also horizontal on mobile */
+  .mArrowV {
+    flex-direction: row;
+    height: 40px;
+    width: 100%;
+    justify-content: center;
+  }
+  .aLineV { width: 32px; height: 1px; flex: none; }
+
+  .aHead { font-size: 16px; }
+
+  .explainerGrid { grid-template-columns: 1fr; }
+  .diffPanel { flex-direction: column; align-items: flex-start; }
+  .diffBtns { flex-wrap: wrap; }
+}

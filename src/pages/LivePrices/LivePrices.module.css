@@ -1,0 +1,146 @@
+.page { padding: 64px 0 88px; }
+
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 40px; flex-wrap: wrap; }
+.controls { display: flex; align-items: center; gap: 12px; flex-shrink: 0; margin-top: 8px; }
+.updated { font-size: 12px; color: var(--text-muted); }
+
+.refreshBtn { display: flex; align-items: center; gap: 6px; }
+.spinner { display: inline-block; width: 13px; height: 13px; border: 2px solid var(--border); border-top-color: var(--cyan); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Chart Panel ────────────────────────────────────────────────────────── */
+.chartPanel {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  margin-bottom: 40px;
+  position: relative;
+}
+.chartPanel::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(99,102,241,0.6), var(--cyan), rgba(99,102,241,0.6), transparent);
+}
+
+.chartHeader {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.chartCoinInfo { display: flex; align-items: center; gap: 14px; }
+.chartCoinIcon { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.chartCoinName { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+.chartCoinSymbol { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.chartStats { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.chartPrice { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.chartChange { font-size: 14px; font-weight: 700; padding: 5px 14px; border-radius: 100px; }
+.chartChange.up   { background: rgba(16,185,129,0.1); color: var(--emerald); border: 1px solid rgba(16,185,129,0.2); }
+.chartChange.down { background: rgba(239,68,68,0.1);  color: var(--red);     border: 1px solid rgba(239,68,68,0.2); }
+.chartStatsSkeleton { width: 200px; height: 38px; border-radius: var(--radius-sm); background: linear-gradient(90deg,var(--bg-card) 25%,rgba(255,255,255,0.05) 50%,var(--bg-card) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+
+.chartBody { padding: 20px 8px 12px 0; position: relative; min-height: 300px; display: flex; align-items: center; justify-content: center; }
+.chartSkeleton { width: 100%; padding: 0 20px; }
+.chartSkeletonInner { height: 270px; border-radius: var(--radius-md); background: linear-gradient(90deg,var(--bg-card) 25%,rgba(255,255,255,0.04) 50%,var(--bg-card) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+.chartError { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px; color: var(--text-muted); font-size: 14px; }
+.chartError span { font-size: 32px; }
+
+/* Coin tabs */
+.coinTabs { display: flex; gap: 6px; padding: 16px 24px; border-top: 1px solid var(--border); flex-wrap: wrap; background: rgba(0,0,0,0.15); }
+.coinTab {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 16px; border-radius: 100px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text-muted); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.coinTab:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+.coinTabActive {
+  background: color-mix(in srgb, var(--tab-color, var(--blue)) 15%, transparent);
+  border-color: color-mix(in srgb, var(--tab-color, var(--blue)) 50%, transparent);
+  color: var(--tab-color, #60a5fa);
+}
+.coinTabIcon { font-size: 16px; }
+.coinTabSymbol { font-weight: 700; letter-spacing: 0.3px; }
+
+/* Tooltip */
+.tooltip { background: #0d1120; border: 1px solid var(--border-bright); border-radius: var(--radius-sm); padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+.tooltipTime  { font-size: 11px; color: var(--text-muted); letter-spacing: 0.5px; }
+.tooltipPrice { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+
+/* Section label */
+.sectionLabel { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 20px; }
+
+/* Cards grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px; }
+
+/* Card */
+.card {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  border-top: 2px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 22px 20px 16px;
+  display: flex; flex-direction: column; gap: 14px;
+  cursor: pointer; text-align: left; width: 100%;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  position: relative; overflow: hidden;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 10px 36px rgba(0,0,0,0.4); background: rgba(255,255,255,0.04); }
+.cardUp   { border-top-color: var(--emerald); }
+.cardDown { border-top-color: var(--red); }
+.cardSelected {
+  border-color: color-mix(in srgb, var(--coin-color, var(--blue)) 50%, transparent) !important;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--coin-color, var(--blue)) 15%, transparent);
+  background: color-mix(in srgb, var(--coin-color, var(--blue)) 5%, transparent) !important;
+}
+
+.cardTop { display: flex; align-items: center; justify-content: space-between; }
+.coinInfo { display: flex; align-items: center; gap: 10px; }
+.coinIcon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.coinName   { font-size: 14px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+.coinSymbol { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+.changeBadge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 100px; display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.up   { background: rgba(16,185,129,0.1); color: var(--emerald); border: 1px solid rgba(16,185,129,0.2); }
+.down { background: rgba(239,68,68,0.1);  color: var(--red);     border: 1px solid rgba(239,68,68,0.2); }
+.arrow { font-size: 10px; }
+
+.price { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+
+.changeBar { height: 2px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; }
+.changeBarFill { height: 100%; border-radius: 2px; transition: width 0.6s ease; min-width: 4px; }
+.barUp   { background: var(--emerald); }
+.barDown { background: var(--red); }
+
+.cardFooter { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+.textUp   { color: var(--emerald); font-weight: 700; }
+.textDown { color: var(--red);     font-weight: 700; }
+
+.selectedIndicator { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #fff; text-align: center; padding: 4px 8px; border-radius: 4px; opacity: 0.85; }
+
+/* Skeleton */
+.loadingGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px; }
+.skeletonCard { background: rgba(255,255,255,0.025); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; }
+.skeletonRow { height: 14px; border-radius: 4px; background: linear-gradient(90deg,var(--bg-card) 25%,rgba(255,255,255,0.05) 50%,var(--bg-card) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; width: 55%; }
+.skeletonRow.wide   { width: 80%; height: 26px; }
+.skeletonRow.narrow { width: 38%; }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* Error */
+.errorBox { display: flex; align-items: center; gap: 16px; padding: 24px; background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2); border-radius: var(--radius-md); flex-wrap: wrap; margin-bottom: 16px; }
+.errorIcon  { font-size: 24px; color: var(--red); }
+.errorTitle { font-weight: 700; margin-bottom: 4px; }
+.errorMsg   { font-size: 14px; color: var(--text-secondary); }
+.disclaimer { margin-top: 28px; font-size: 12px; color: var(--text-muted); text-align: center; }
+
+@media (max-width: 640px) {
+  .header { flex-direction: column; }
+  .controls { margin-top: 0; }
+  .chartHeader { padding: 18px 20px 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .chartPrice { font-size: 24px; }
+  .coinTabs { padding: 12px 16px; gap: 6px; }
+  .coinTab { padding: 6px 12px; font-size: 12px; }
+  .coinTabIcon { display: none; }
+}
